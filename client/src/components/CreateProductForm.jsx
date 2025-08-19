@@ -1,6 +1,44 @@
+import { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
 function CreateProductForm() {
+  const [form, setForm] = useState({
+    name: "",
+    image: "",
+    price: "",
+    description: "",
+  });
+
+  const [submit, setSubmit] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmit(true);
+    setError("");
+    try {
+      await axios.post("http://localhost:4001/products", {
+        name: form.name,
+        image: form.image,
+        price: Number(form.price),
+        description: form.description,
+      });
+      navigate("/");
+    } catch (err) {
+      setError("Failed to create product");
+    } finally {
+      setSubmit(false);
+    }
+  };
   return (
-    <form className="product-form">
+    <form className="product-form" onSubmit={handleSubmit}>
       <h1>Create Product Form</h1>
       <div className="input-container">
         <label>
@@ -10,7 +48,8 @@ function CreateProductForm() {
             name="name"
             type="text"
             placeholder="Enter name here"
-            onChange={() => {}}
+            onChange={handleChange}
+            value={form.name}
           />
         </label>
       </div>
@@ -22,7 +61,8 @@ function CreateProductForm() {
             name="image"
             type="text"
             placeholder="Enter image url here"
-            onChange={() => {}}
+            onChange={handleChange}
+            value={form.image}
           />
         </label>
       </div>
@@ -34,7 +74,8 @@ function CreateProductForm() {
             name="price"
             type="number"
             placeholder="Enter price here"
-            onChange={() => {}}
+            onChange={handleChange}
+            value={form.price}
           />
         </label>
       </div>
@@ -46,9 +87,10 @@ function CreateProductForm() {
             name="description"
             type="text"
             placeholder="Enter description here"
-            onChange={() => {}}
+            onChange={handleChange}
             rows={4}
             cols={30}
+            value={form.description}
           />
         </label>
       </div>

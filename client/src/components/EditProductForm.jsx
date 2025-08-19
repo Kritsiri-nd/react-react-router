@@ -1,6 +1,54 @@
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import axios from "axios";
+
 function EditProductForm() {
+  const { productId } = useParams();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    name: "",
+    image: "",
+    price: "",
+    description: "",
+  });
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const res = await axios.get(`http://localhost:4001/products/${productId}`);
+        setForm(res.data.data); // { name, image, price, description }
+      } catch (err) {
+        console.error("Error fetching product:", err);
+      }
+    };
+
+    fetchProduct();
+  }, [productId]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`http://localhost:4001/products/${productId}`, {
+        name: form.name,
+        image: form.image,
+        price: Number(form.price),
+        description: form.description,
+      });
+
+      navigate("/"); // กลับหน้า Home
+    } catch (err) {
+      console.error("Update failed:", err);
+    }
+  };
+
   return (
-    <form className="product-form">
+    <form className="product-form" onSubmit={handleSubmit}>
       <h1>Edit Product Form</h1>
       <div className="input-container">
         <label>
@@ -10,7 +58,8 @@ function EditProductForm() {
             name="name"
             type="text"
             placeholder="Enter name here"
-            onChange={() => {}}
+            onChange={handleChange}
+            value={form.name}
           />
         </label>
       </div>
@@ -22,7 +71,8 @@ function EditProductForm() {
             name="image"
             type="text"
             placeholder="Enter image url here"
-            onChange={() => {}}
+            onChange={handleChange}
+            value={form.image}
           />
         </label>
       </div>
@@ -34,7 +84,8 @@ function EditProductForm() {
             name="price"
             type="number"
             placeholder="Enter price here"
-            onChange={() => {}}
+            onChange={handleChange}
+            value={form.price}
           />
         </label>
       </div>
@@ -46,9 +97,10 @@ function EditProductForm() {
             name="description"
             type="text"
             placeholder="Enter description here"
-            onChange={() => {}}
+            onChange={handleChange}
             rows={4}
             cols={30}
+            value={form.description}
           />
         </label>
       </div>
